@@ -1,17 +1,15 @@
-/// Типи даних щоденника тренувань.
-///
-/// У лабораторній роботі 1 класи навмисно не використовуються, тому
-/// тренування представлено записом (record) з іменованими полями.
+/// Клас тренування — основна сутність щоденника.
 library;
 
-/// Одне тренування зі щоденника.
-///
-/// Поля: дата, вид активності, тривалість, дистанція в кілометрах,
-/// середній пульс (уд./хв), самопочуття за шкалою 1–5 та ідентифікатор
-/// фітнес-трекера, яким записано тренування.
-typedef Workout = ({
+import 'activity_type.dart';
+import 'constants.dart';
+import 'date_extensions.dart';
+import 'field_parsers.dart';
+
+/// Поля тренування, розібрані з рядка CSV.
+typedef _CsvFields = ({
   DateTime date,
-  String activity,
+  ActivityType activity,
   Duration duration,
   double distanceKm,
   int heartRate,
@@ -19,14 +17,110 @@ typedef Workout = ({
   String deviceId,
 });
 
-/// Результат розбору одного рядка.
+/// Одне тренування зі щоденника.
 ///
-/// Рівно одне з полів має значення: [value] — розібране тренування,
-/// або [error] — опис причини, з якої рядок не вдалося розібрати.
-typedef ParseResult = ({Workout? value, String? error});
+/// Клас незмінний: усі поля `final`, конструктор константний.
+class Workout {
+  /// Створює тренування із заданими значеннями полів.
+  const Workout({
+    required this.date,
+    required this.activity,
+    required this.duration,
+    required this.distanceKm,
+    required this.heartRate,
+    required this.wellbeing,
+    required this.deviceId,
+  });
 
-/// Порівнювач двох тренувань для сортування.
-typedef WorkoutComparator = int Function(Workout a, Workout b);
+  /// Розбирає тренування з рядка [line] формату CSV.
+  ///
+  /// Кидає [FormatException], якщо рядок не відповідає формату: конструктор
+  /// не може повернути `null`, тому про помилку він повідомляє винятком.
+  Workout.fromCsv(String line) : this._fromFields(_parseFields(line));
 
-/// Предикат для фільтрації тренувань.
-typedef WorkoutPredicate = bool Function(Workout workout);
+  /// Створює тренування з уже розібраних полів [fields].
+  Workout._fromFields(_CsvFields fields)
+    : this(
+        date: fields.date,
+        activity: fields.activity,
+        duration: fields.duration,
+        distanceKm: fields.distanceKm,
+        heartRate: fields.heartRate,
+        wellbeing: fields.wellbeing,
+        deviceId: fields.deviceId,
+      );
+
+  /// Дата тренування.
+  final DateTime date;
+
+  /// Вид активності.
+  final ActivityType activity;
+
+  /// Тривалість.
+  final Duration duration;
+
+  /// Дистанція, км.
+  final double distanceKm;
+
+  /// Середній пульс, уд./хв.
+  final int heartRate;
+
+  /// Самопочуття за шкалою 1–5.
+  final int wellbeing;
+
+  /// Ідентифікатор фітнес-трекера, яким записано тренування.
+  final String deviceId;
+
+  /// Короткий заголовок тренування для звіту.
+  String get title => '${activity.label} ${date.isoDate}';
+
+  /// Темп у секундах на кілометр або `null`, якщо дистанція нульова.
+  int? get paceSecondsPerKm =>
+      distanceKm > 0 ? (duration.inSeconds / distanceKm).round() : null;
+
+  /// Чи є тренування інтенсивним (пульс не нижче [highIntensityHeartRate]).
+  bool get isHighIntensity => heartRate >= highIntensityHeartRate;
+
+  /// Розбирає рядок [line] на типізовані поля або кидає [FormatException].
+  static _CsvFields _parseFields(String line) {
+    final parts = line
+        .split(fieldSeparator)
+        .map((part) => part.trim())
+        .toList();
+    if (parts case [
+      final rawDate,
+      final rawActivity,
+      final rawDuration,
+      final rawDistance,
+      final rawHeartRate,
+      final rawWellbeing,
+      final deviceId,
+    ]) {
+      return (
+        date: parseDate(rawDate) ?? _fail('некоректна дата «$rawDate»'),
+        activity:
+            ActivityType.fromLabel(rawActivity) ??
+            _fail('невідомий вид активності «$rawActivity»'),
+        duration:
+            parseDuration(rawDuration) ??
+            _fail('тривалість «$rawDuration» не у форматі г:хх'),
+        distanceKm:
+            double.tryParse(rawDistance) ??
+            _fail('дистанція «$rawDistance» не є числом'),
+        heartRate:
+            int.tryParse(rawHeartRate) ??
+            _fail('пульс «$rawHeartRate» не є цілим числом'),
+        wellbeing:
+            int.tryParse(rawWellbeing) ??
+            _fail('самопочуття «$rawWellbeing» не є цілим числом'),
+        deviceId: isValidDeviceId(deviceId)
+            ? deviceId
+            : _fail('ідентифікатор трекера «$deviceId» має невірний формат'),
+      );
+    }
+    _fail('очікувалося $expectedFieldCount полів, отримано ${parts.length}');
+  }
+
+  /// Кидає [FormatException] з повідомленням [message].
+  static Never _fail(String message) => throw FormatException(message);
+}

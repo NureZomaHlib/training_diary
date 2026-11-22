@@ -6,12 +6,12 @@ void main() {
 
   Workout sample({
     DateTime? date,
-    String activity = 'біг',
+    ActivityType activity = ActivityType.running,
     Duration duration = const Duration(minutes: 40),
     double distanceKm = 8,
     int heartRate = 150,
     int wellbeing = 4,
-  }) => (
+  }) => Workout(
     date: date ?? DateTime(2026, 11, 1),
     activity: activity,
     duration: duration,
@@ -69,9 +69,33 @@ void main() {
       expect(result.error, contains('дистанція'));
     });
 
+    test('повідомляє про невідомий вид активності', () {
+      final result = parseLine('2026-11-05;теніс;0:55;0;133;4;GRM-4821-7731');
+      expect(result.error, contains('невідомий вид активності'));
+    });
+
     test('повідомляє про невірний ідентифікатор трекера', () {
       final result = parseLine('2026-11-05;плавання;0:55;2.0;133;4;xmi-1');
       expect(result.error, contains('трекера'));
+    });
+  });
+
+  group('Workout', () {
+    const line = '2026-09-02;біг;0:42;7.1;152;4;GRM-4821-7731';
+
+    test("fromCsv розбирає рядок у поля об'єкта", () {
+      final workout = Workout.fromCsv(line);
+      expect(workout.activity, ActivityType.running);
+      expect(workout.date, DateTime(2026, 9, 2));
+      expect(workout.paceSecondsPerKm, 355);
+    });
+
+    test('fromCsv кидає FormatException для пошкодженого рядка', () {
+      expect(() => Workout.fromCsv('зламаний'), throwsFormatException);
+    });
+
+    test('обчислювані властивості', () {
+      expect(sample(heartRate: 170).isHighIntensity, isTrue);
     });
   });
 
@@ -115,7 +139,7 @@ void main() {
   group('аналітика', () {
     final items = [
       sample(distanceKm: 5, heartRate: 140),
-      sample(activity: 'йога', distanceKm: 0, heartRate: 90),
+      sample(activity: ActivityType.yoga, distanceKm: 0, heartRate: 90),
       sample(
         distanceKm: 10,
         heartRate: 170,
@@ -138,8 +162,11 @@ void main() {
 
     test('групування', () {
       final groups = groupByActivity(items);
-      expect(groups.keys, unorderedEquals(['біг', 'йога']));
-      expect(groups['біг'], hasLength(2));
+      expect(
+        groups.keys,
+        unorderedEquals([ActivityType.running, ActivityType.yoga]),
+      );
+      expect(groups[ActivityType.running], hasLength(2));
     });
 
     test('сортування не змінює вихідний список і враховує напрям', () {
@@ -149,13 +176,13 @@ void main() {
     });
 
     test('фабрики предикатів', () {
-      expect(items.where(byActivity('йога')), hasLength(1));
+      expect(items.where(byActivity(ActivityType.yoga)), hasLength(1));
       expect(items.where(minDistance(5)), hasLength(2));
     });
 
     test('темп і вік запису', () {
-      expect(paceSecondsPerKm(items[0]), 480);
-      expect(paceSecondsPerKm(items[1]), isNull);
+      expect(items[0].paceSecondsPerKm, 480);
+      expect(items[1].paceSecondsPerKm, isNull);
       expect(ageInDays(items[0], today), 14);
     });
   });

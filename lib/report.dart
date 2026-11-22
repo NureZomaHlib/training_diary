@@ -3,6 +3,7 @@ library;
 
 import 'analytics.dart';
 import 'constants.dart';
+import 'date_extensions.dart';
 import 'parsing.dart';
 import 'workout.dart';
 
@@ -29,8 +30,8 @@ String formatPace(int secondsPerKm) {
 ///
 /// Поля розділяються рядком [separator]; ідентифікатор трекера маскується.
 String formatWorkout(Workout workout, {String separator = ' | '}) => [
-  formatDateShort(workout.date),
-  workout.activity.padRight(activityColumnWidth),
+  workout.date.isoDate,
+  workout.activity.label.padRight(activityColumnWidth),
   formatDuration(workout.duration),
   '${workout.distanceKm.toStringAsFixed(fractionDigits)} км',
   '${workout.heartRate} уд/хв',
@@ -111,7 +112,7 @@ String buildReport(
   for (final MapEntry(key: activity, value: stats) in summary.entries) {
     buffer.writeln(
       [
-        activity.padRight(activityColumnWidth),
+        activity.label.padRight(activityColumnWidth),
         '${stats.count} трен.',
         formatDuration(stats.duration),
         '${stats.distanceKm.toStringAsFixed(fractionDigits)} км',
@@ -144,7 +145,7 @@ String buildReport(
     )
     ..writeln(
       'Перше інтенсивне (пульс ≥ $highIntensityHeartRate): '
-      '${firstIntense == null ? 'немає' : formatDateShort(firstIntense.date)}',
+      '${firstIntense == null ? 'немає' : firstIntense.date.isoDate}',
     )
     ..writeln('Тренувань із самопочуттям ≥ $goodWellbeing: $goodDays')
     ..writeln('Днів від останнього тренування: ${ageInDays(lastWorkout, now)}');

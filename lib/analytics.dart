@@ -1,8 +1,15 @@
 /// Конвеєри обробки, групування та сортування тренувань.
 library;
 
-import 'constants.dart';
+import 'activity_type.dart';
+import 'date_extensions.dart';
 import 'workout.dart';
+
+/// Порівнювач двох тренувань для сортування.
+typedef WorkoutComparator = int Function(Workout a, Workout b);
+
+/// Предикат для фільтрації тренувань.
+typedef WorkoutPredicate = bool Function(Workout workout);
 
 // ---------------------------------------------------------------------------
 // Фабрики предикатів (замикання)
@@ -11,7 +18,7 @@ import 'workout.dart';
 /// Створює предикат, що відбирає тренування виду [activity].
 ///
 /// Повернена функція захоплює параметр [activity].
-WorkoutPredicate byActivity(String activity) =>
+WorkoutPredicate byActivity(ActivityType activity) =>
     (workout) => workout.activity == activity;
 
 /// Створює предикат, що відбирає тренування з дистанцією не менше [km].
@@ -58,28 +65,16 @@ Workout? longestWorkout(Iterable<Workout> items) => items.fold<Workout?>(
       best == null || workout.duration > best.duration ? workout : best,
 );
 
-/// Знаходить перше інтенсивне тренування (пульс не нижче
-/// [highIntensityHeartRate]) або `null`, якщо таких немає.
-Workout? firstHighIntensity(Iterable<Workout> items) => items
-    .where((workout) => workout.heartRate >= highIntensityHeartRate)
-    .firstOrNull;
+/// Знаходить перше інтенсивне тренування або `null`, якщо таких немає.
+Workout? firstHighIntensity(Iterable<Workout> items) =>
+    items.where((workout) => workout.isHighIntensity).firstOrNull;
 
 // ---------------------------------------------------------------------------
 // Перетворення
 // ---------------------------------------------------------------------------
 
-/// Обчислює темп тренування [workout] у секундах на кілометр.
-///
-/// Повертає `null`, якщо дистанція нульова — темп у цьому випадку не має
-/// сенсу.
-int? paceSecondsPerKm(Workout workout) {
-  if (workout.distanceKm <= 0) return null;
-  return (workout.duration.inSeconds / workout.distanceKm).round();
-}
-
 /// Обчислює вік запису [workout] у днях відносно дати [today].
-int ageInDays(Workout workout, DateTime today) =>
-    today.difference(workout.date).inDays;
+int ageInDays(Workout workout, DateTime today) => workout.date.daysUntil(today);
 
 /// Перетворює тренування з дистанцією на пари «опис — темп».
 ///
@@ -87,27 +82,18 @@ int ageInDays(Workout workout, DateTime today) =>
 List<({String label, int paceSeconds})> paces(Iterable<Workout> items) => items
     .where(hasDistance)
     .map(
-      (workout) => (
-        label: '${workout.activity} ${formatDateShort(workout.date)}',
-        paceSeconds: paceSecondsPerKm(workout) ?? 0,
-      ),
+      (workout) =>
+          (label: workout.title, paceSeconds: workout.paceSecondsPerKm ?? 0),
     )
     .toList();
-
-/// Форматує дату [date] як `yyyy-MM-dd`.
-String formatDateShort(DateTime date) {
-  final month = date.month.toString().padLeft(twoDigits, '0');
-  final day = date.day.toString().padLeft(twoDigits, '0');
-  return '${date.year}-$month-$day';
-}
 
 // ---------------------------------------------------------------------------
 // Групування
 // ---------------------------------------------------------------------------
 
 /// Групує тренування [items] за видом активності.
-Map<String, List<Workout>> groupByActivity(Iterable<Workout> items) =>
-    items.fold(<String, List<Workout>>{}, (groups, workout) {
+Map<ActivityType, List<Workout>> groupByActivity(Iterable<Workout> items) =>
+    items.fold(<ActivityType, List<Workout>>{}, (groups, workout) {
       groups.putIfAbsent(workout.activity, () => []).add(workout);
       return groups;
     });
@@ -115,10 +101,10 @@ Map<String, List<Workout>> groupByActivity(Iterable<Workout> items) =>
 /// Обчислює для кожної групи з [groups] кількість тренувань, сумарну
 /// тривалість, сумарну дистанцію та середній пульс.
 Map<
-  String,
+  ActivityType,
   ({int count, Duration duration, double distanceKm, double avgHeartRate})
 >
-summarizeGroups(Map<String, List<Workout>> groups) => groups.map(
+summarizeGroups(Map<ActivityType, List<Workout>> groups) => groups.map(
   (activity, items) => MapEntry(activity, (
     count: items.length,
     duration: totalDuration(items),

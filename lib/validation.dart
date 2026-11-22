@@ -12,15 +12,8 @@ import 'workout.dart';
 /// означає, що запис коректний.
 List<String> validateWorkout(Workout workout, {DateTime? today}) {
   final now = today ?? DateTime.now();
-  final (
-    :date,
-    :duration,
-    :distanceKm,
-    :heartRate,
-    :wellbeing,
-    activity: _,
-    deviceId: _,
-  ) = workout;
+  final Workout(:date, :duration, :distanceKm, :heartRate, :wellbeing) =
+      workout;
 
   return [
     if (date.year < minYear) 'рік ${date.year} раніший за $minYear',
