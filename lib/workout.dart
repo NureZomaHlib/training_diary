@@ -19,7 +19,8 @@ typedef _CsvFields = ({
 
 /// Одне тренування зі щоденника.
 ///
-/// Клас незмінний: усі поля `final`, конструктор константний.
+/// Клас незмінний: усі поля `final`, конструктор константний. Два
+/// тренування рівні, якщо рівні всі їхні поля.
 class Workout {
   /// Створює тренування із заданими значеннями полів.
   const Workout({
@@ -49,6 +50,18 @@ class Workout {
         wellbeing: fields.wellbeing,
         deviceId: fields.deviceId,
       );
+
+  /// Повертає тренування для рядка [line], розбираючи кожен рядок лише
+  /// один раз.
+  ///
+  /// Для рядка, який уже розбирали, повертається той самий екземпляр.
+  /// Генеративний конструктор так не вміє — він завжди створює новий
+  /// об'єкт, — тому кешування реалізовано фабричним конструктором.
+  factory Workout.cached(String line) =>
+      _cache.putIfAbsent(line, () => Workout.fromCsv(line));
+
+  /// Кеш тренувань, розібраних конструктором [Workout.cached].
+  static final Map<String, Workout> _cache = {};
 
   /// Дата тренування.
   final DateTime date;
@@ -123,4 +136,32 @@ class Workout {
 
   /// Кидає [FormatException] з повідомленням [message].
   static Never _fail(String message) => throw FormatException(message);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Workout &&
+      other.date == date &&
+      other.activity == activity &&
+      other.duration == duration &&
+      other.distanceKm == distanceKm &&
+      other.heartRate == heartRate &&
+      other.wellbeing == wellbeing &&
+      other.deviceId == deviceId;
+
+  @override
+  int get hashCode => Object.hash(
+    date,
+    activity,
+    duration,
+    distanceKm,
+    heartRate,
+    wellbeing,
+    deviceId,
+  );
+
+  @override
+  String toString() =>
+      'Workout(${date.isoDate}, '
+      '${activity.label}, ${duration.inMinutes} хв, $distanceKm км, '
+      '$heartRate уд/хв, самопочуття $wellbeing)';
 }

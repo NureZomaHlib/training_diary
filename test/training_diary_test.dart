@@ -94,6 +94,18 @@ void main() {
       expect(() => Workout.fromCsv('зламаний'), throwsFormatException);
     });
 
+    test('cached повертає той самий екземпляр для того самого рядка', () {
+      expect(identical(Workout.cached(line), Workout.cached(line)), isTrue);
+      expect(identical(Workout.fromCsv(line), Workout.fromCsv(line)), isFalse);
+    });
+
+    test("рівні за значенням об'єкти дають один елемент у Set", () {
+      final a = Workout.fromCsv(line);
+      final b = Workout.fromCsv(line);
+      expect(a, b);
+      expect({a, b}, hasLength(1));
+    });
+
     test('обчислювані властивості', () {
       expect(sample(heartRate: 170).isHighIntensity, isTrue);
     });
