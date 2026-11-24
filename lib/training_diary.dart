@@ -15,5 +15,6 @@ export 'field_parsers.dart';
 export 'goal.dart';
 export 'parsing.dart';
 export 'report.dart';
+export 'repository.dart';
 export 'validation.dart';
 export 'workout.dart';

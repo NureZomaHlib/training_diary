@@ -3,6 +3,9 @@ import 'package:training_diary/training_diary.dart';
 /// Кількість найдовших тренувань у розділі «Топ» звіту.
 const int _reportTopCount = 3;
 
+/// Ідентифікатор тренування для демонстрації пошуку в сховищі.
+const String _sampleWorkoutId = '2026-10-03-running';
+
 /// Точка входу: розбирає вбудовані дані, виводить помилки розбору та
 /// валідації, а потім — текстовий звіт.
 void main() {
@@ -26,7 +29,23 @@ void main() {
     }
   }
 
+  // Одна реалізація сховища для двох різних сутностей.
+  final workoutRepository = Repository<Workout>()..addAll(valid);
+  final goalRepository = Repository<Goal>()..addAll(trainingGoals);
+
   print('');
-  print(buildReport(valid, topCount: _reportTopCount, today: today));
-  print(buildGoalsReport(trainingGoals, valid));
+  print(
+    buildReport(
+      workoutRepository.all.toList(),
+      topCount: _reportTopCount,
+      today: today,
+    ),
+  );
+  print(buildGoalsReport(goalRepository.all, workoutRepository.all));
+
+  final found = workoutRepository.findById(_sampleWorkoutId);
+  print(
+    'Пошук у сховищі за id «$_sampleWorkoutId»: '
+    '${found == null ? 'не знайдено' : '${found.title}, ${found.formattedDistance}'}',
+  );
 }
