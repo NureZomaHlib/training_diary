@@ -1,6 +1,9 @@
 /// Вхідні дані щоденника тренувань.
 library;
 
+import 'activity_type.dart';
+import 'goal.dart';
+
 /// Записи щоденника у форматі з роздільником `;`.
 ///
 /// Порядок полів: дата (`yyyy-MM-dd`), вид активності, тривалість (`г:хх`),
@@ -44,4 +47,12 @@ const List<String> rawWorkouts = [
   '2026-11-05;плавання;0:55;2.0;133;4;xmi-10345520',
   '2026-11-09;біг;0:52;9.2;158;5;GRM-4821-7731',
   '2026-11-12;силове;1:00;0;120;4;XMI-1034-5520',
+];
+
+/// Тренувальні цілі, прогрес яких показується у звіті.
+const List<Goal> trainingGoals = [
+  DistanceGoal('run-60', 60, activity: ActivityType.running),
+  DistanceGoal('bike-150', 150, activity: ActivityType.cycling),
+  DurationGoal('time-20h', Duration(hours: 20)),
+  FrequencyGoal('good-12', 12),
 ];

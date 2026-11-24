@@ -4,6 +4,7 @@ library;
 import 'activity_type.dart';
 import 'constants.dart';
 import 'date_extensions.dart';
+import 'diary_entry.dart';
 import 'field_parsers.dart';
 
 /// Поля тренування, розібрані з рядка CSV.
@@ -21,7 +22,7 @@ typedef _CsvFields = ({
 ///
 /// Клас незмінний: усі поля `final`, конструктор константний. Два
 /// тренування рівні, якщо рівні всі їхні поля.
-class Workout {
+class Workout extends DiaryEntry with DistanceMeasured {
   /// Створює тренування із заданими значеннями полів.
   const Workout({
     required this.date,
@@ -73,6 +74,7 @@ class Workout {
   final Duration duration;
 
   /// Дистанція, км.
+  @override
   final double distanceKm;
 
   /// Середній пульс, уд./хв.
@@ -84,7 +86,10 @@ class Workout {
   /// Ідентифікатор фітнес-трекера, яким записано тренування.
   final String deviceId;
 
-  /// Короткий заголовок тренування для звіту.
+  @override
+  String get id => '${date.isoDate}-${activity.name}';
+
+  @override
   String get title => '${activity.label} ${date.isoDate}';
 
   /// Темп у секундах на кілометр або `null`, якщо дистанція нульова.

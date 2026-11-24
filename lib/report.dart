@@ -4,6 +4,7 @@ library;
 import 'analytics.dart';
 import 'constants.dart';
 import 'date_extensions.dart';
+import 'goal.dart';
 import 'parsing.dart';
 import 'workout.dart';
 
@@ -150,5 +151,26 @@ String buildReport(
     ..writeln('Тренувань із самопочуттям ≥ $goodWellbeing: $goodDays')
     ..writeln('Днів від останнього тренування: ${ageInDays(lastWorkout, now)}');
 
+  return buffer.toString();
+}
+
+/// Форматує частку [value] (від 0 до 1) як смугу прогресу з відсотками.
+String formatProgress(double value) {
+  final filled = (value * progressBarWidth).round();
+  final bar = '#' * filled + '-' * (progressBarWidth - filled);
+  return '[$bar] ${(value * percent).round()}%';
+}
+
+/// Формує розділ звіту з прогресом цілей [goals] за тренуваннями
+/// [workouts].
+String buildGoalsReport(Iterable<Goal> goals, Iterable<Workout> workouts) {
+  final buffer = StringBuffer()..writeln('--- Цілі ---');
+  for (final goal in goals) {
+    final progress = goal.progress(workouts);
+    buffer.writeln(
+      '${formatProgress(progress)} ${goal.title} '
+      '[${goalKind(goal)}]${goal.isAchievedBy(workouts) ? ' ✓' : ''}',
+    );
+  }
   return buffer.toString();
 }

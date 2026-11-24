@@ -28,4 +28,5 @@ void main() {
 
   print('');
   print(buildReport(valid, topCount: _reportTopCount, today: today));
+  print(buildGoalsReport(trainingGoals, valid));
 }

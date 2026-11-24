@@ -54,3 +54,15 @@ const int activityColumnWidth = 9;
 
 /// Ширина колонки підпису в розділі темпу, символів.
 const int paceLabelColumnWidth = 22;
+
+/// Дистанція, починаючи з якої тренування вважається довгим, км.
+const double longDistanceKm = 20;
+
+/// Дистанція, починаючи з якої ціль вважається довгою, км.
+const double longGoalDistanceKm = 100;
+
+/// Ширина смуги прогресу цілі у звіті, символів.
+const int progressBarWidth = 20;
+
+/// Множник для переведення частки у відсотки.
+const int percent = 100;
