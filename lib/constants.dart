@@ -55,6 +55,9 @@ const int activityColumnWidth = 9;
 /// Ширина колонки підпису в розділі темпу, символів.
 const int paceLabelColumnWidth = 22;
 
+/// Умовна маса тіла для оцінки витрати енергії, кг.
+const double bodyWeightKg = 70;
+
 /// Дистанція, починаючи з якої тренування вважається довгим, км.
 const double longDistanceKm = 20;
 
@@ -66,3 +69,6 @@ const int progressBarWidth = 20;
 
 /// Множник для переведення частки у відсотки.
 const int percent = 100;
+
+/// Самопочуття, нижче або рівне якому тренування вважається важким.
+const int lowWellbeing = 2;

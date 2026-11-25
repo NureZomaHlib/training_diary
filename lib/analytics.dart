@@ -2,6 +2,7 @@
 library;
 
 import 'activity_type.dart';
+import 'constants.dart';
 import 'date_extensions.dart';
 import 'workout.dart';
 
@@ -34,38 +35,55 @@ bool hasDistance(Workout workout) => workout.distanceKm > 0;
 // Згортання до агрегованих значень
 // ---------------------------------------------------------------------------
 
-/// Обчислює сумарну дистанцію тренувань [items], км.
-double totalDistance(Iterable<Workout> items) =>
-    items.map((workout) => workout.distanceKm).fold(0, (sum, km) => sum + km);
-
-/// Обчислює сумарну тривалість тренувань [items].
-Duration totalDuration(Iterable<Workout> items) => items
-    .map((workout) => workout.duration)
-    .fold(Duration.zero, (sum, duration) => sum + duration);
-
-/// Обчислює середній пульс тренувань [items].
+/// Агреговані показники набору тренувань.
 ///
-/// Повертає `null` для порожньої колекції, оскільки середнє в цьому випадку
-/// не визначене.
-double? averageHeartRate(Iterable<Workout> items) {
-  if (items.isEmpty) return null;
-  final sum = items
-      .map((workout) => workout.heartRate)
-      .fold(0, (total, pulse) => total + pulse);
-  return sum / items.length;
+/// Метод розширення замінює функції `totalDistance(items)` тощо з
+/// лабораторної роботи 1: тепер пишеться `items.totalDistance`.
+extension WorkoutStatistics on Iterable<Workout> {
+  /// Сумарна дистанція, км.
+  double get totalDistance =>
+      map((workout) => workout.distanceKm).fold(0, (sum, km) => sum + km);
+
+  /// Сумарна тривалість.
+  Duration get totalDuration =>
+      map((workout) => workout.duration)
+          .fold(Duration.zero, (sum, duration) => sum + duration);
+
+  /// Середній пульс або `null` для порожньої колекції.
+  double? get averageHeartRate {
+    if (isEmpty) return null;
+    final sum = map((workout) => workout.heartRate)
+        .fold(0, (total, pulse) => total + pulse);
+    return sum / length;
+  }
+
+  /// Найтриваліше тренування або `null` для порожньої колекції.
+  ///
+  /// Використано `fold` з початковим значенням `null`, а не `reduce`, який
+  /// кидає виняток на порожній колекції.
+  Workout? get longest => fold<Workout?>(
+    null,
+    (best, workout) =>
+        best == null || workout.duration > best.duration ? workout : best,
+  );
 }
 
-/// Знаходить найтриваліше тренування серед [items].
+/// Обчислює мінімальний, максимальний і середній пульс тренувань [items].
 ///
-/// Повертає `null` для порожньої колекції. Використано `fold` з початковим
-/// значенням `null`, а не `reduce`, який кидає виняток на порожній колекції.
-Workout? longestWorkout(Iterable<Workout> items) => items.fold<Workout?>(
-  null,
-  (best, workout) =>
-      best == null || workout.duration > best.duration ? workout : best,
-);
+/// Повертає запис із трьох значень або `null` для порожньої колекції.
+({int min, int max, double average})? heartRateStats(Iterable<Workout> items) {
+  final average = items.averageHeartRate;
+  if (average == null) return null;
+  final pulses = items.map((workout) => workout.heartRate);
+  return (
+    min: pulses.fold(maxHeartRate, (a, b) => a < b ? a : b),
+    max: pulses.fold(0, (a, b) => a > b ? a : b),
+    average: average,
+  );
+}
 
-/// Знаходить перше інтенсивне тренування або `null`, якщо таких немає.
+/// Знаходить перше інтенсивне тренування (пульс не нижче
+/// [highIntensityHeartRate]) або `null`, якщо таких немає.
 Workout? firstHighIntensity(Iterable<Workout> items) =>
     items.where((workout) => workout.isHighIntensity).firstOrNull;
 
@@ -75,6 +93,20 @@ Workout? firstHighIntensity(Iterable<Workout> items) =>
 
 /// Обчислює вік запису [workout] у днях відносно дати [today].
 int ageInDays(Workout workout, DateTime today) => workout.date.daysUntil(today);
+
+/// Визначає характер навантаження тренування [workout].
+///
+/// Зіставлення зі зразком об'єкта з охоронцями `when`: перша гілка, чий
+/// зразок і охоронець виконуються, визначає результат.
+String effortLabel(Workout workout) => switch (workout) {
+  Workout(isHighIntensity: true, :final wellbeing)
+      when wellbeing <= lowWellbeing =>
+    'перевантаження',
+  Workout(isHighIntensity: true) => 'інтенсивне',
+  Workout(:final activity) when !activity.measuresDistance => 'силове',
+  Workout(isLongDistance: true) => 'довге',
+  _ => 'помірне',
+};
 
 /// Перетворює тренування з дистанцією на пари «опис — темп».
 ///
@@ -107,9 +139,9 @@ Map<
 summarizeGroups(Map<ActivityType, List<Workout>> groups) => groups.map(
   (activity, items) => MapEntry(activity, (
     count: items.length,
-    duration: totalDuration(items),
-    distanceKm: totalDistance(items),
-    avgHeartRate: averageHeartRate(items) ?? 0,
+    duration: items.totalDuration,
+    distanceKm: items.totalDistance,
+    avgHeartRate: items.averageHeartRate ?? 0,
   )),
 );
 

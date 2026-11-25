@@ -99,6 +99,9 @@ class Workout extends DiaryEntry with DistanceMeasured {
   /// Чи є тренування інтенсивним (пульс не нижче [highIntensityHeartRate]).
   bool get isHighIntensity => heartRate >= highIntensityHeartRate;
 
+  /// Оцінка витрати енергії, ккал.
+  double get calories => activity.caloriesFor(duration);
+
   /// Розбирає рядок [line] на типізовані поля або кидає [FormatException].
   static _CsvFields _parseFields(String line) {
     final parts = line

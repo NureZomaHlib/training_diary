@@ -78,7 +78,8 @@ String buildReport(
   for (final workout in chronological) {
     buffer.writeln(
       '${formatWorkout(workout, separator: separator)}'
-      '$separator${ageInDays(workout, now)} дн. тому',
+      '$separator${ageInDays(workout, now)} дн. тому'
+      '$separator${effortLabel(workout)}',
     );
   }
   buffer.writeln();
@@ -124,21 +125,29 @@ String buildReport(
   buffer.writeln();
 
   // Загальні агреговані значення.
-  final longest = longestWorkout(items);
+  final longest = items.longest;
   final firstIntense = firstHighIntensity(items);
   final goodDays = items.where((w) => w.wellbeing >= goodWellbeing).length;
   final lastWorkout = sortWorkouts(items, by: compareByDate).last;
 
+  buffer.writeln('--- Підсумки ---');
+  // Запис із трьох значень розкладається зразком, який водночас перевіряє
+  // результат на null.
+  if (heartRateStats(items) case (:final min, :final max, :final average)) {
+    buffer.writeln(
+      'Пульс: мін. $min, макс. $max, '
+      'сер. ${average.toStringAsFixed(fractionDigits)} уд/хв',
+    );
+  }
   buffer
-    ..writeln('--- Підсумки ---')
     ..writeln(
       'Сумарна дистанція: '
-      '${totalDistance(items).toStringAsFixed(fractionDigits)} км',
+      '${items.totalDistance.toStringAsFixed(fractionDigits)} км',
     )
-    ..writeln('Сумарний час: ${formatDuration(totalDuration(items))}')
+    ..writeln('Сумарний час: ${formatDuration(items.totalDuration)}')
     ..writeln(
       'Середній пульс: '
-      '${(averageHeartRate(items) ?? 0).toStringAsFixed(fractionDigits)} уд/хв',
+      '${(items.averageHeartRate ?? 0).toStringAsFixed(fractionDigits)} уд/хв',
     )
     ..writeln(
       'Найдовше тренування: '

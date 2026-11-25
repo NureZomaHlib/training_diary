@@ -108,6 +108,7 @@ void main() {
 
     test('обчислювані властивості', () {
       expect(sample(heartRate: 170).isHighIntensity, isTrue);
+      expect(sample().calories, closeTo(9.8 * 70 * 40 / 60, 0.001));
     });
   });
 
@@ -160,11 +161,11 @@ void main() {
     ];
 
     test('згортання', () {
-      expect(totalDistance(items), 15);
-      expect(averageHeartRate(items), 400 / 3);
-      expect(averageHeartRate([]), isNull);
-      expect(longestWorkout(items)?.distanceKm, 10);
-      expect(longestWorkout([]), isNull);
+      expect(items.totalDistance, 15);
+      expect(items.averageHeartRate, 400 / 3);
+      expect(<Workout>[].averageHeartRate, isNull);
+      expect(items.longest?.distanceKm, 10);
+      expect(<Workout>[].longest, isNull);
     });
 
     test('firstHighIntensity', () {

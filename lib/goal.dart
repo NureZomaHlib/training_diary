@@ -49,7 +49,7 @@ class DistanceGoal extends Goal with DistanceMeasured {
   double progress(Iterable<Workout> workouts) {
     final kind = activity;
     final counted = kind == null ? workouts : workouts.where(byActivity(kind));
-    return (totalDistance(counted) / distanceKm).clamp(0, 1);
+    return (counted.totalDistance / distanceKm).clamp(0, 1);
   }
 }
 
@@ -66,7 +66,7 @@ class DurationGoal extends Goal {
 
   @override
   double progress(Iterable<Workout> workouts) =>
-      (totalDuration(workouts).inMinutes / target.inMinutes).clamp(0, 1);
+      (workouts.totalDuration.inMinutes / target.inMinutes).clamp(0, 1);
 }
 
 /// Ціль: провести задану кількість тренувань із самопочуттям не нижче
