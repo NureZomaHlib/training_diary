@@ -22,17 +22,30 @@ typedef _CsvFields = ({
 ///
 /// Клас незмінний: усі поля `final`, конструктор константний. Два
 /// тренування рівні, якщо рівні всі їхні поля.
-class Workout extends DiaryEntry with DistanceMeasured {
+class const Workout({
+  /// Дата тренування.
+  required final DateTime date,
+
+  /// Вид активності.
+  required final ActivityType activity,
+
+  /// Тривалість.
+  required final Duration duration,
+
+  /// Дистанція, км.
+  @override required final double distanceKm,
+
+  /// Середній пульс, уд./хв.
+  required final int heartRate,
+
+  /// Самопочуття за шкалою 1–5.
+  required final int wellbeing,
+
+  /// Ідентифікатор фітнес-трекера, яким записано тренування.
+  required final String deviceId,
+}) extends DiaryEntry with DistanceMeasured {
   /// Створює тренування із заданими значеннями полів.
-  const Workout({
-    required this.date,
-    required this.activity,
-    required this.duration,
-    required this.distanceKm,
-    required this.heartRate,
-    required this.wellbeing,
-    required this.deviceId,
-  });
+  this;
 
   /// Розбирає тренування з рядка [line] формату CSV.
   ///
@@ -63,28 +76,6 @@ class Workout extends DiaryEntry with DistanceMeasured {
 
   /// Кеш тренувань, розібраних конструктором [Workout.cached].
   static final Map<String, Workout> _cache = {};
-
-  /// Дата тренування.
-  final DateTime date;
-
-  /// Вид активності.
-  final ActivityType activity;
-
-  /// Тривалість.
-  final Duration duration;
-
-  /// Дистанція, км.
-  @override
-  final double distanceKm;
-
-  /// Середній пульс, уд./хв.
-  final int heartRate;
-
-  /// Самопочуття за шкалою 1–5.
-  final int wellbeing;
-
-  /// Ідентифікатор фітнес-трекера, яким записано тренування.
-  final String deviceId;
 
   @override
   String get id => '${date.isoDate}-${activity.name}';

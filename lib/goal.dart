@@ -12,13 +12,12 @@ import 'workout.dart';
 /// Клас запечатаний (`sealed`): усі підтипи оголошено в цьому файлі, тому
 /// `switch` за ціллю без гілки `default` компілятор перевіряє на
 /// вичерпність.
-sealed class Goal extends DiaryEntry {
-  /// Створює ціль з ідентифікатором [id].
-  const Goal(this.id);
-
+sealed class const Goal(
   /// Унікальний ідентифікатор цілі.
-  @override
-  final String id;
+  @override final String id,
+) extends DiaryEntry {
+  /// Створює ціль з ідентифікатором [id].
+  this;
 
   /// Частка виконання цілі за тренуваннями [workouts], від 0 до 1.
   double progress(Iterable<Workout> workouts);
@@ -28,16 +27,17 @@ sealed class Goal extends DiaryEntry {
 }
 
 /// Ціль: подолати сумарну дистанцію, за потреби — певним видом активності.
-class DistanceGoal extends Goal with DistanceMeasured {
-  /// Створює ціль за дистанцією.
-  const DistanceGoal(super.id, this.distanceKm, {this.activity});
+class const DistanceGoal(
+  super.id,
 
   /// Цільова сумарна дистанція, км.
-  @override
-  final double distanceKm;
+  @override final double distanceKm, {
 
   /// Вид активності, що враховується; `null` — усі види.
-  final ActivityType? activity;
+  final ActivityType? activity,
+}) extends Goal with DistanceMeasured {
+  /// Створює ціль за дистанцією.
+  this;
 
   @override
   String get title => switch (activity) {
@@ -54,12 +54,14 @@ class DistanceGoal extends Goal with DistanceMeasured {
 }
 
 /// Ціль: набрати сумарний час тренувань.
-class DurationGoal extends Goal {
-  /// Створює ціль за часом.
-  const DurationGoal(super.id, this.target);
+class const DurationGoal(
+  super.id,
 
   /// Цільовий сумарний час тренувань.
-  final Duration target;
+  final Duration target,
+) extends Goal {
+  /// Створює ціль за часом.
+  this;
 
   @override
   String get title => 'Тренуватися ${target.inHours} год';
@@ -71,19 +73,17 @@ class DurationGoal extends Goal {
 
 /// Ціль: провести задану кількість тренувань із самопочуттям не нижче
 /// заданого.
-class FrequencyGoal extends Goal {
-  /// Створює ціль за регулярністю.
-  const FrequencyGoal(
-    super.id,
-    this.sessions, {
-    this.minWellbeing = goodWellbeing,
-  });
+class const FrequencyGoal(
+  super.id,
 
   /// Цільова кількість тренувань.
-  final int sessions;
+  final int sessions, {
 
   /// Мінімальне самопочуття, з яким тренування зараховується.
-  final int minWellbeing;
+  final int minWellbeing = goodWellbeing,
+}) extends Goal {
+  /// Створює ціль за регулярністю.
+  this;
 
   @override
   String get title =>
