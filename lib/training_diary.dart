@@ -3,10 +3,13 @@
 /// З лабораторної роботи 2 предметна область подана об'єктною моделлю:
 /// тренування — незмінний клас [Workout], вид активності — перелічення
 /// [ActivityType]. Функції розбору й агрегації працюють з об'єктами.
+///
+/// З лабораторної роботи 3 додано асинхронне сховище [AsyncRepository].
 library;
 
 export 'activity_type.dart';
 export 'analytics.dart';
+export 'async_repository.dart';
 export 'constants.dart';
 export 'data.dart';
 export 'date_extensions.dart';
