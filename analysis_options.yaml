@@ -17,3 +17,6 @@ linter:
     - directives_ordering
     - avoid_dynamic_calls
     - unnecessary_lambdas
+    # ЛР 3: виклик асинхронної операції без await має підсвічуватися.
+    - unawaited_futures
+    - discarded_futures

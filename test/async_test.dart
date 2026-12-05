@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:test/test.dart';
 import 'package:training_diary/training_diary.dart';
 
@@ -14,6 +16,7 @@ void main() {
 
   final first = workout(1);
   final second = workout(2, km: 25);
+  final third = workout(3);
 
   group('AsyncRepository', () {
     late AsyncRepository<Workout> repository;
@@ -36,6 +39,35 @@ void main() {
       expect(await repository.delete(first.id), isTrue);
       expect(await repository.delete(first.id), isFalse);
       expect(await repository.loadAll(), [second]);
+    });
+
+    test('операція з недоступним записом завершується помилкою', () async {
+      final failing = AsyncRepository<Workout>(
+        latency: Duration.zero,
+        failingIds: {third.id},
+      );
+      await expectLater(
+        failing.save(third),
+        throwsA(isA<StorageException>().having((e) => e.id, 'id', third.id)),
+      );
+    });
+
+    test('save без await ще не змінив сховище', () async {
+      final pending = repository.save(third);
+      expect(repository.size, 2);
+      await pending;
+      expect(repository.size, 3);
+    });
+
+    test('.wait збирає і результати, і помилки', () async {
+      final failing = AsyncRepository<Workout>(
+        latency: Duration.zero,
+        failingIds: {third.id},
+      );
+      await expectLater(
+        [failing.load(first.id), failing.load(third.id)].wait,
+        throwsA(isA<ParallelWaitError<List<Workout?>, List<AsyncError?>>>()),
+      );
     });
   });
 }
