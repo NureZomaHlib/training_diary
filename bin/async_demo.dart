@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:training_diary/training_diary.dart';
 
@@ -15,10 +16,19 @@ const Duration _interval = Duration(milliseconds: 100);
 /// Скільки тренувань показувати в демонстраціях потоків.
 const int _shownWorkouts = 3;
 
+/// Кількість змодельованих показань пульсу для важкого обчислення.
+const int _simulatedSamples = 80000000;
+
+/// Інтервал «таймера-пульсу», який показує, чи вільний головний ізолят.
+const Duration _tick = Duration(milliseconds: 50);
+
+/// Глобальна змінна, яку намагається змінити ізолят (пункт 15).
+int isolateTouchedCounter = 0;
+
 /// Демонстрація асинхронних засобів Dart на даних щоденника тренувань.
 ///
 /// Без аргументів виконує всі демонстрації. Аргументами можна передати
-/// номери пунктів завдання, наприклад `dart run bin/async_demo.dart 4 12`.
+/// номери пунктів завдання, наприклад `dart run bin/async_demo.dart 4 14`.
 Future<void> main(List<String> arguments) async {
   final (:workouts, errors: _) = parseAll(rawWorkouts);
   final (:valid, invalid: _) = splitByValidity(workouts);
@@ -35,6 +45,8 @@ Future<void> main(List<String> arguments) async {
     ({11}, () => _errorInTheMiddle(sample)),
     ({12}, () => _singleVsBroadcast(sample)),
     ({13}, () => _pipeline(valid)),
+    ({14}, _isolate),
+    ({15}, _isolateGlobal),
   ];
 
   final selected = arguments.map(int.tryParse).nonNulls.toSet();
@@ -242,4 +254,45 @@ Future<void> _pipeline(List<Workout> workouts) async {
   unawaited(source.close());
   final labels = await longWorkoutLabels(source.events, limit: 2).toList();
   print('Перші два довгі тренування: ${labels.join('; ')}');
+}
+
+/// Пункт 14: важке обчислення в головному ізоляті й в окремому.
+Future<void> _isolate() async {
+  _header(14, 'Важке обчислення: головний ізолят чи Isolate.run');
+
+  var ticks = 0;
+  final timer = Timer.periodic(_tick, (_) => ticks++);
+
+  final stopwatch = Stopwatch()..start();
+  final local = simulateHeartRateZones(samples: _simulatedSamples);
+  final localTime = stopwatch.elapsedMilliseconds;
+  final localTicks = ticks;
+  await Future<void>.delayed(Duration.zero);
+  ticks = 0;
+
+  stopwatch.reset();
+  final remote = await simulateHeartRateZonesInIsolate(
+    samples: _simulatedSamples,
+  );
+  final remoteTime = stopwatch.elapsedMilliseconds;
+  final remoteTicks = ticks;
+  timer.cancel();
+
+  print('Показань пульсу: $_simulatedSamples');
+  print('У головному ізоляті: $localTime мс, спрацювань таймера: $localTicks');
+  print(
+    'В Isolate.run:       $remoteTime мс, спрацювань таймера: $remoteTicks',
+  );
+  print('Результати однакові: ${sameZoneStats(local, remote)}');
+}
+
+/// Пункт 15: зміна глобальної змінної всередині Isolate.run.
+Future<void> _isolateGlobal() async {
+  _header(15, 'Глобальна змінна та ізолят');
+  final insideIsolate = await Isolate.run(() {
+    isolateTouchedCounter = 42;
+    return isolateTouchedCounter;
+  });
+  print('Усередині ізоляту змінна дорівнює $insideIsolate');
+  print('У головному ізоляті змінна дорівнює $isolateTouchedCounter');
 }

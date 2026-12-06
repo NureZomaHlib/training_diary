@@ -173,4 +173,14 @@ void main() {
     // хтось не отримає подію завершення, тому його не чекаємо.
     tearDown(() => unawaited(source.close()));
   });
+
+  group('ізолят', () {
+    test('Isolate.run дає той самий результат, що й головний ізолят', () async {
+      const samples = 100000;
+      final local = simulateHeartRateZones(samples: samples);
+      final remote = await simulateHeartRateZonesInIsolate(samples: samples);
+      expect(sameZoneStats(local, remote), isTrue);
+      expect(remote.samplesInZone.fold(0, (sum, n) => sum + n), samples);
+    });
+  });
 }
