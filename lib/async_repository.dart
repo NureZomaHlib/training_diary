@@ -68,6 +68,22 @@ class AsyncRepository<T extends Identifiable>({
     return _items.remove(id) != null;
   }
 
+  /// Видає сутності по одній у міру «надходження» з інтервалом [interval].
+  ///
+  /// Генератор `async*` лінивий: його тіло починає виконуватися лише після
+  /// підписки на потік. Щоб це було видно, на початку тіла викликається
+  /// [log], якщо його передано.
+  Stream<T> watchAll({
+    Duration interval = const Duration(milliseconds: 100),
+    void Function(String message)? log,
+  }) async* {
+    log?.call('watchAll: тіло генератора почало виконуватися');
+    for (final item in [..._items.values]) {
+      await Future<void>.delayed(interval);
+      yield item;
+    }
+  }
+
   /// Імітує звертання до джерела даних для сутності [id].
   Future<void> _simulateAccess(String id) async {
     await Future<void>.delayed(latency);

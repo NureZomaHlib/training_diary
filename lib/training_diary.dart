@@ -4,7 +4,8 @@
 /// тренування — незмінний клас [Workout], вид активності — перелічення
 /// [ActivityType]. Функції розбору й агрегації працюють з об'єктами.
 ///
-/// З лабораторної роботи 3 додано асинхронне сховище [AsyncRepository].
+/// З лабораторної роботи 3 додано асинхронне сховище [AsyncRepository]
+/// і потік подій щоденника [DiaryEventSource].
 library;
 
 export 'activity_type.dart';
@@ -14,6 +15,7 @@ export 'constants.dart';
 export 'data.dart';
 export 'date_extensions.dart';
 export 'diary_entry.dart';
+export 'diary_events.dart';
 export 'field_parsers.dart';
 export 'goal.dart';
 export 'parsing.dart';

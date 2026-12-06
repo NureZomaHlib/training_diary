@@ -9,13 +9,16 @@ const Duration _latency = Duration(milliseconds: 300);
 /// виконання (пункт 4).
 const Duration _slowOperation = Duration(milliseconds: 500);
 
+/// Інтервал між подіями генератора.
+const Duration _interval = Duration(milliseconds: 100);
+
 /// Скільки тренувань показувати в демонстраціях потоків.
 const int _shownWorkouts = 3;
 
 /// Демонстрація асинхронних засобів Dart на даних щоденника тренувань.
 ///
 /// Без аргументів виконує всі демонстрації. Аргументами можна передати
-/// номери пунктів завдання, наприклад `dart run bin/async_demo.dart 4 5`.
+/// номери пунктів завдання, наприклад `dart run bin/async_demo.dart 4 12`.
 Future<void> main(List<String> arguments) async {
   final (:workouts, errors: _) = parseAll(rawWorkouts);
   final (:valid, invalid: _) = splitByValidity(workouts);
@@ -27,6 +30,11 @@ Future<void> main(List<String> arguments) async {
     ({4}, () => _sequentialVsParallel(sample)),
     ({5}, () => _groupErrors(sample)),
     ({6}, () => _uncaughtAsyncError(sample.first)),
+    ({7, 8}, () => _asyncGenerator(sample)),
+    ({9, 10}, () => _controllerBuffering(sample)),
+    ({11}, () => _errorInTheMiddle(sample)),
+    ({12}, () => _singleVsBroadcast(sample)),
+    ({13}, () => _pipeline(valid)),
   ];
 
   final selected = arguments.map(int.tryParse).nonNulls.toSet();
@@ -119,4 +127,119 @@ Future<void> _uncaughtAsyncError(Workout workout) async {
     },
   );
   await caughtByZone.future;
+}
+
+/// Пункти 7 і 8: генератор async* та його лінивість.
+Future<void> _asyncGenerator(List<Workout> sample) async {
+  _header(7, 'Генератор async* і await for');
+  final repository = AsyncRepository<Workout>(latency: Duration.zero);
+  for (final workout in sample) {
+    await repository.save(workout);
+  }
+  await for (final workout in repository.watchAll(interval: _interval)) {
+    print('await for: ${workout.title}');
+  }
+
+  _header(8, 'Лінивість генератора');
+  final stream = repository.watchAll(interval: _interval, log: print);
+  print('Потік створено, підписки ще немає');
+  await Future<void>.delayed(_latency);
+  print('Минуло ${_latency.inMilliseconds} мс — тіло генератора не почалося');
+  final first = await stream.first;
+  print('Після підписки отримано: ${first.title}');
+}
+
+/// Пункти 9 і 10: StreamController буферизує події; listen і скасування.
+Future<void> _controllerBuffering(List<Workout> sample) async {
+  _header(9, 'StreamController: події до підписки');
+  final source = DiaryEventSource();
+  for (final workout in sample) {
+    source.add(WorkoutLogged(workout));
+  }
+  print('Додано ${sample.length} події, слухач є: ${source.hasListener}');
+
+  _header(10, 'listen() і явне скасування підписки');
+  final received = <String>[];
+  final subscription = source.events.listen(
+    (event) => received.add(describeEvent(event)),
+  );
+  await Future<void>.delayed(Duration.zero);
+  print('Слухач отримав: ${received.join('; ')}');
+  await subscription.cancel();
+  print('Підписку скасовано');
+  await source.close();
+}
+
+/// Пункт 11: помилка всередині потоку — await for проти listen.
+Future<void> _errorInTheMiddle(List<Workout> sample) async {
+  _header(11, 'Помилка в середині потоку');
+
+  DiaryEventSource failingSource() {
+    final source = DiaryEventSource()
+      ..add(WorkoutLogged(sample[0]))
+      ..addError(const StorageException('пошкоджений запис'))
+      ..add(WorkoutLogged(sample[1]));
+    unawaited(source.close());
+    return source;
+  }
+
+  final viaAwaitFor = <String>[];
+  try {
+    await for (final event in failingSource().events) {
+      viaAwaitFor.add(describeEvent(event));
+    }
+  } on StorageException catch (e) {
+    viaAwaitFor.add('помилка: ${e.message}');
+  }
+  print('await for:  ${viaAwaitFor.join(' → ')} (далі потік не читається)');
+
+  final viaListen = <String>[];
+  final done = Completer<void>();
+  final subscription = failingSource().events.listen(
+    (event) => viaListen.add(describeEvent(event)),
+    onError: (Object error) => viaListen.add('помилка: $error'),
+    onDone: done.complete,
+    cancelOnError: false,
+  );
+  await done.future;
+  await subscription.cancel();
+  print('listen:     ${viaListen.join(' → ')}');
+}
+
+/// Пункт 12: потік одноразової підписки проти широкомовного.
+Future<void> _singleVsBroadcast(List<Workout> sample) async {
+  _header(12, 'Одноразова підписка проти широкомовного потоку');
+  final single = DiaryEventSource();
+  final first = single.events.listen((_) {});
+  try {
+    single.events.listen((_) {});
+  } on StateError catch (e) {
+    print('Друга підписка на одноразовий потік: $e');
+  }
+  await first.cancel();
+  await single.close();
+
+  final broadcast = DiaryEventSource(broadcast: true);
+  final a = <String>[];
+  final b = <String>[];
+  final subA = broadcast.events.listen((event) => a.add(describeEvent(event)));
+  final subB = broadcast.events.listen((event) => b.add(describeEvent(event)));
+  broadcast.add(WorkoutLogged(sample.first));
+  await Future<void>.delayed(Duration.zero);
+  print('Широкомовний: слухач A — ${a.single}, слухач B — ${b.single}');
+  await subA.cancel();
+  await subB.cancel();
+  await broadcast.close();
+}
+
+/// Пункт 13: конвеєр where → map → take над подіями.
+Future<void> _pipeline(List<Workout> workouts) async {
+  _header(13, 'Конвеєр трансформації потоку');
+  final source = DiaryEventSource();
+  for (final workout in workouts) {
+    source.add(WorkoutLogged(workout));
+  }
+  unawaited(source.close());
+  final labels = await longWorkoutLabels(source.events, limit: 2).toList();
+  print('Перші два довгі тренування: ${labels.join('; ')}');
 }
