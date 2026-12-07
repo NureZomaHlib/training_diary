@@ -6,9 +6,13 @@ const int _reportTopCount = 3;
 /// Ідентифікатор тренування для демонстрації пошуку в сховищі.
 const String _sampleWorkoutId = '2026-10-03-running';
 
+/// Затримка асинхронного сховища в основній програмі.
+const Duration _storageLatency = Duration(milliseconds: 50);
+
 /// Точка входу: розбирає вбудовані дані, виводить помилки розбору та
-/// валідації, а потім — текстовий звіт.
-void main() {
+/// валідації, зберігає тренування в асинхронне сховище, а потім друкує
+/// текстовий звіт за даними, завантаженими зі сховища.
+Future<void> main() async {
   final today = DateTime.now();
 
   final (:workouts, :errors) = parseAll(rawWorkouts);
@@ -29,21 +33,17 @@ void main() {
     }
   }
 
-  // Одна реалізація сховища для двох різних сутностей.
-  final workoutRepository = Repository<Workout>()..addAll(valid);
+  // Тренування зберігаються одночасно, а не по черзі.
+  final workoutRepository = AsyncRepository<Workout>(latency: _storageLatency);
+  await Future.wait(valid.map(workoutRepository.save));
+  final stored = await workoutRepository.loadAll();
   final goalRepository = Repository<Goal>()..addAll(trainingGoals);
 
   print('');
-  print(
-    buildReport(
-      workoutRepository.all.toList(),
-      topCount: _reportTopCount,
-      today: today,
-    ),
-  );
-  print(buildGoalsReport(goalRepository.all, workoutRepository.all));
+  print(buildReport(stored, topCount: _reportTopCount, today: today));
+  print(buildGoalsReport(goalRepository.all, stored));
 
-  final found = workoutRepository.findById(_sampleWorkoutId);
+  final found = await workoutRepository.load(_sampleWorkoutId);
   print(
     'Пошук у сховищі за id «$_sampleWorkoutId»: '
     '${found == null ? 'не знайдено' : '${found.title}, ${found.formattedDistance}'}',
