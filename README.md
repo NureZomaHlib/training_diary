@@ -20,7 +20,7 @@
 ```bash
 dart pub get
 dart run                      # звіт щоденника
-dart run bin/async_demo.dart  # демонстрація асинхронності, потоків, ізолятів
+dart run example/async_demo.dart  # демонстрація асинхронності, потоків, ізолятів
 dart test
 ```
 

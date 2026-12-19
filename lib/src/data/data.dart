@@ -1,8 +1,8 @@
 /// Вхідні дані щоденника тренувань.
 library;
 
-import 'activity_type.dart';
-import 'goal.dart';
+import '../model/activity_type.dart';
+import '../model/goal.dart';
 
 /// Записи щоденника у форматі з роздільником `;`.
 ///

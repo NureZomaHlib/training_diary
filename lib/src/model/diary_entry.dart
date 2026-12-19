@@ -1,7 +1,7 @@
 /// Базові типи записів щоденника.
 library;
 
-import 'constants.dart';
+import '../core/constants.dart';
 
 /// Сутність, яка має унікальний ідентифікатор.
 abstract interface class Identifiable {

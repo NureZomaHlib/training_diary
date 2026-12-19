@@ -1,11 +1,11 @@
 /// Клас тренування — основна сутність щоденника.
 library;
 
+import '../core/constants.dart';
+import '../core/date_extensions.dart';
+import '../core/field_parsers.dart';
 import 'activity_type.dart';
-import 'constants.dart';
-import 'date_extensions.dart';
 import 'diary_entry.dart';
-import 'field_parsers.dart';
 
 /// Поля тренування, розібрані з рядка CSV.
 typedef _CsvFields = ({

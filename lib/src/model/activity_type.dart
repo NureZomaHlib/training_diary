@@ -1,7 +1,7 @@
 /// Види активності щоденника тренувань.
 library;
 
-import 'constants.dart';
+import '../core/constants.dart';
 
 /// Вид активності тренування.
 ///

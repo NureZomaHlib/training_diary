@@ -1,9 +1,9 @@
 /// Тренувальні цілі — запечатана ієрархія.
 library;
 
+import '../core/constants.dart';
+import '../processing/analytics.dart';
 import 'activity_type.dart';
-import 'analytics.dart';
-import 'constants.dart';
 import 'diary_entry.dart';
 import 'workout.dart';
 

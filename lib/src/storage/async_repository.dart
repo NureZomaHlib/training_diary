@@ -1,7 +1,7 @@
 /// Асинхронне сховище сутностей.
 library;
 
-import 'diary_entry.dart';
+import '../model/diary_entry.dart';
 
 /// Помилка асинхронного сховища.
 class const StorageException(

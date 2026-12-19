@@ -1,10 +1,10 @@
 /// Конвеєри обробки, групування та сортування тренувань.
 library;
 
-import 'activity_type.dart';
-import 'constants.dart';
-import 'date_extensions.dart';
-import 'workout.dart';
+import '../core/constants.dart';
+import '../core/date_extensions.dart';
+import '../model/activity_type.dart';
+import '../model/workout.dart';
 
 /// Порівнювач двох тренувань для сортування.
 typedef WorkoutComparator = int Function(Workout a, Workout b);

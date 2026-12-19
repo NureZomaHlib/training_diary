@@ -28,7 +28,7 @@ int isolateTouchedCounter = 0;
 /// Демонстрація асинхронних засобів Dart на даних щоденника тренувань.
 ///
 /// Без аргументів виконує всі демонстрації. Аргументами можна передати
-/// номери пунктів завдання, наприклад `dart run bin/async_demo.dart 4 14`.
+/// номери пунктів завдання, наприклад `dart run example/async_demo.dart 4 14`.
 Future<void> main(List<String> arguments) async {
   final (:workouts, errors: _) = parseAll(rawWorkouts);
   final (:valid, invalid: _) = splitByValidity(workouts);

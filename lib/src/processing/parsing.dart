@@ -1,9 +1,9 @@
 /// Розбір вхідних рядків у тренування.
 library;
 
-import 'constants.dart';
-import 'field_parsers.dart';
-import 'workout.dart';
+import '../core/constants.dart';
+import '../core/field_parsers.dart';
+import '../model/workout.dart';
 
 /// Результат розбору одного рядка.
 ///

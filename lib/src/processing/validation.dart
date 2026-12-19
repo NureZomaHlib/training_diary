@@ -1,8 +1,8 @@
 /// Перевірка діапазонів значень розібраних тренувань.
 library;
 
-import 'constants.dart';
-import 'workout.dart';
+import '../core/constants.dart';
+import '../model/workout.dart';
 
 /// Перевіряє, чи значення полів тренування [workout] лежать у допустимих
 /// межах.

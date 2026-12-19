@@ -1,12 +1,12 @@
 /// Форматування текстового звіту за тренуваннями.
 library;
 
+import '../core/constants.dart';
+import '../core/date_extensions.dart';
+import '../model/goal.dart';
+import '../model/workout.dart';
 import 'analytics.dart';
-import 'constants.dart';
-import 'date_extensions.dart';
-import 'goal.dart';
 import 'parsing.dart';
-import 'workout.dart';
 
 /// Форматує тривалість [duration] як `г:хх`.
 String formatDuration(Duration duration) {
