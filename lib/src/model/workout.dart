@@ -7,8 +7,8 @@ import '../core/field_parsers.dart';
 import 'activity_type.dart';
 import 'diary_entry.dart';
 
-/// Поля тренування, розібрані з рядка CSV.
-typedef _CsvFields = ({
+/// Перевірені поля тренування, розібрані з рядка CSV або об'єкта JSON.
+typedef _WorkoutFields = ({
   DateTime date,
   ActivityType activity,
   Duration duration,
@@ -53,8 +53,15 @@ class const Workout({
   /// не може повернути `null`, тому про помилку він повідомляє винятком.
   Workout.fromCsv(String line) : this._fromFields(_parseFields(line));
 
+  /// Відновлює тренування з об'єкта [json], створеного методом [toJson].
+  ///
+  /// Кидає [FormatException], якщо поля немає, воно має інший тип або
+  /// неприпустимий формат.
+  Workout.fromJson(Map<String, Object?> json)
+    : this._fromFields(_fieldsFromJson(json));
+
   /// Створює тренування з уже розібраних полів [fields].
-  Workout._fromFields(_CsvFields fields)
+  Workout._fromFields(_WorkoutFields fields)
     : this(
         date: fields.date,
         activity: fields.activity,
@@ -93,8 +100,48 @@ class const Workout({
   /// Оцінка витрати енергії, ккал.
   double get calories => activity.caloriesFor(duration);
 
+  /// Перетворює тренування на об'єкт для серіалізації у JSON.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'date': date.isoDate,
+    'activity': activity.name,
+    'durationMinutes': duration.inMinutes,
+    'distanceKm': distanceKm,
+    'heartRate': heartRate,
+    'wellbeing': wellbeing,
+    'deviceId': deviceId,
+  };
+
+  /// Перетворює [json] на типізовані поля або кидає [FormatException].
+  ///
+  /// `jsonDecode` не знає типів полів, тому кожне значення явно приводиться
+  /// до очікуваного типу. Невдале приведення кидає [TypeError] — помилку
+  /// програми, а не даних, тому вона замінюється на [FormatException].
+  static _WorkoutFields _fieldsFromJson(Map<String, Object?> json) {
+    try {
+      final date = json['date'] as String;
+      final activity = json['activity'] as String;
+      final deviceId = json['deviceId'] as String;
+      return (
+        date: parseDate(date) ?? _fail('некоректна дата «$date»'),
+        activity:
+            ActivityType.fromName(activity) ??
+            _fail('невідомий вид активності «$activity»'),
+        duration: Duration(minutes: json['durationMinutes'] as int),
+        distanceKm: (json['distanceKm'] as num).toDouble(),
+        heartRate: json['heartRate'] as int,
+        wellbeing: json['wellbeing'] as int,
+        deviceId: isValidDeviceId(deviceId)
+            ? deviceId
+            : _fail('ідентифікатор трекера «$deviceId» має невірний формат'),
+      );
+    } on TypeError {
+      _fail('відсутнє поле тренування або значення не того типу');
+    }
+  }
+
   /// Розбирає рядок [line] на типізовані поля або кидає [FormatException].
-  static _CsvFields _parseFields(String line) {
+  static _WorkoutFields _parseFields(String line) {
     final parts = line
         .split(fieldSeparator)
         .map((part) => part.trim())

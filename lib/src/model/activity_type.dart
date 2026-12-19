@@ -45,4 +45,9 @@ enum ActivityType(
   /// Знаходить вид активності за назвою [label] або повертає `null`.
   static ActivityType? fromLabel(String label) =>
       values.where((type) => type.label == label).firstOrNull;
+
+  /// Знаходить вид активності за іменем [name] у коді (`running`) або
+  /// повертає `null`.
+  static ActivityType? fromName(String name) =>
+      values.where((type) => type.name == name).firstOrNull;
 }

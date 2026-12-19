@@ -2,6 +2,7 @@
 library;
 
 import '../model/diary_entry.dart';
+import 'entity_store.dart';
 
 /// Помилка асинхронного сховища.
 class const StorageException(
@@ -19,11 +20,11 @@ class const StorageException(
       'StorageException: $message${id == null ? '' : ' (id: $id)'}';
 }
 
-/// Асинхронне сховище сутностей, які вміють повідомляти власний
-/// ідентифікатор.
+/// Асинхронне сховище сутностей у пам'яті.
 ///
-/// Справжнього джерела даних поки немає, тому кожна операція імітує
-/// звертання до нього затримкою [latency]. Для сутностей з ідентифікаторами
+/// Кожна операція імітує звертання до джерела даних затримкою [latency].
+/// Справжні дані зберігає файлове сховище, а це потрібне для демонстрацій
+/// і тестів. Для сутностей з ідентифікаторами
 /// з [failingIds] операції завершуються помилкою [StorageException] — так
 /// можна перевірити обробку помилок.
 class AsyncRepository<T extends Identifiable>({
@@ -32,7 +33,7 @@ class AsyncRepository<T extends Identifiable>({
 
   /// Ідентифікатори, операції з якими завершуються помилкою.
   final Set<String> failingIds = const {},
-}) {
+}) implements EntityStore<T> {
   /// Створює порожнє сховище.
   this;
 
@@ -44,25 +45,33 @@ class AsyncRepository<T extends Identifiable>({
   /// встигла завершитися операція, запущена без `await`.
   int get size => _items.length;
 
-  /// Повертає сутність за ідентифікатором [id] або `null`.
+  @override
   Future<T?> load(String id) async {
     await _simulateAccess(id);
     return _items[id];
   }
 
-  /// Повертає всі сутності сховища.
+  @override
   Future<List<T>> loadAll() async {
     await Future<void>.delayed(latency);
     return List.unmodifiable(_items.values);
   }
 
-  /// Зберігає [item]; сутність з тим самим ідентифікатором замінюється.
+  @override
   Future<void> save(T item) async {
     await _simulateAccess(item.id);
     _items[item.id] = item;
   }
 
-  /// Видаляє сутність з ідентифікатором [id]; повертає, чи вона була.
+  @override
+  Future<bool> insert(T item) async {
+    await _simulateAccess(item.id);
+    if (_items.containsKey(item.id)) return false;
+    _items[item.id] = item;
+    return true;
+  }
+
+  @override
   Future<bool> delete(String id) async {
     await _simulateAccess(id);
     return _items.remove(id) != null;

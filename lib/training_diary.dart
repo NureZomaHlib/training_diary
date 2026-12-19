@@ -1,6 +1,7 @@
 /// Щоденник тренувань: облік, перевірка та аналіз записів.
 ///
 /// Це фасад пакета: він лише реекспортує реалізацію з `lib/src/`.
+/// Тренування зберігає [JsonFileStore].
 library;
 
 export 'src/core/constants.dart';
@@ -18,4 +19,7 @@ export 'src/processing/parsing.dart';
 export 'src/processing/report.dart';
 export 'src/processing/validation.dart';
 export 'src/storage/async_repository.dart';
+export 'src/storage/entity_store.dart';
+export 'src/storage/json_file_store.dart';
 export 'src/storage/repository.dart';
+export 'src/storage/workout_file_reader.dart';
