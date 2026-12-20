@@ -1,9 +1,11 @@
 /// Щоденник тренувань: облік, перевірка та аналіз записів.
 ///
 /// Це фасад пакета: він лише реекспортує реалізацію з `lib/src/`.
-/// Тренування зберігає [JsonFileStore].
+/// Консольний застосунок починається з [DiaryCli] і працює зі сховищем
+/// [EntityStore].
 library;
 
+export 'src/cli/diary_cli.dart';
 export 'src/core/constants.dart';
 export 'src/core/date_extensions.dart';
 export 'src/core/field_parsers.dart';
@@ -18,6 +20,7 @@ export 'src/processing/heart_rate_simulation.dart';
 export 'src/processing/parsing.dart';
 export 'src/processing/report.dart';
 export 'src/processing/validation.dart';
+export 'src/processing/workout_filter.dart';
 export 'src/storage/async_repository.dart';
 export 'src/storage/entity_store.dart';
 export 'src/storage/json_file_store.dart';

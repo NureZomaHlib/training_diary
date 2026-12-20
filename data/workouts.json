@@ -1,0 +1,162 @@
+[
+  {
+    "id": "2026-09-02-running",
+    "date": "2026-09-02",
+    "activity": "running",
+    "durationMinutes": 42,
+    "distanceKm": 7.1,
+    "heartRate": 152,
+    "wellbeing": 4,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-09-04-cycling",
+    "date": "2026-09-04",
+    "activity": "cycling",
+    "durationMinutes": 95,
+    "distanceKm": 31.4,
+    "heartRate": 138,
+    "wellbeing": 5,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-09-07-swimming",
+    "date": "2026-09-07",
+    "activity": "swimming",
+    "durationMinutes": 50,
+    "distanceKm": 1.8,
+    "heartRate": 131,
+    "wellbeing": 4,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-09-09-strength",
+    "date": "2026-09-09",
+    "activity": "strength",
+    "durationMinutes": 65,
+    "distanceKm": 0.0,
+    "heartRate": 118,
+    "wellbeing": 3,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-09-12-running",
+    "date": "2026-09-12",
+    "activity": "running",
+    "durationMinutes": 55,
+    "distanceKm": 10.0,
+    "heartRate": 161,
+    "wellbeing": 3,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-09-15-walking",
+    "date": "2026-09-15",
+    "activity": "walking",
+    "durationMinutes": 80,
+    "distanceKm": 6.4,
+    "heartRate": 102,
+    "wellbeing": 5,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-09-18-yoga",
+    "date": "2026-09-18",
+    "activity": "yoga",
+    "durationMinutes": 45,
+    "distanceKm": 0.0,
+    "heartRate": 94,
+    "wellbeing": 5,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-09-21-cycling",
+    "date": "2026-09-21",
+    "activity": "cycling",
+    "durationMinutes": 130,
+    "distanceKm": 48.7,
+    "heartRate": 142,
+    "wellbeing": 4,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-09-27-swimming",
+    "date": "2026-09-27",
+    "activity": "swimming",
+    "durationMinutes": 60,
+    "distanceKm": 2.2,
+    "heartRate": 135,
+    "wellbeing": 4,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-10-03-running",
+    "date": "2026-10-03",
+    "activity": "running",
+    "durationMinutes": 108,
+    "distanceKm": 21.1,
+    "heartRate": 168,
+    "wellbeing": 2,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-10-08-walking",
+    "date": "2026-10-08",
+    "activity": "walking",
+    "durationMinutes": 35,
+    "distanceKm": 3.1,
+    "heartRate": 98,
+    "wellbeing": 4,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-10-14-running",
+    "date": "2026-10-14",
+    "activity": "running",
+    "durationMinutes": 47,
+    "distanceKm": 8.3,
+    "heartRate": 155,
+    "wellbeing": 4,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-10-19-strength",
+    "date": "2026-10-19",
+    "activity": "strength",
+    "durationMinutes": 70,
+    "distanceKm": 0.0,
+    "heartRate": 125,
+    "wellbeing": 4,
+    "deviceId": "XMI-1034-5520"
+  },
+  {
+    "id": "2026-10-26-cycling",
+    "date": "2026-10-26",
+    "activity": "cycling",
+    "durationMinutes": 110,
+    "distanceKm": 40.2,
+    "heartRate": 145,
+    "wellbeing": 5,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-11-09-running",
+    "date": "2026-11-09",
+    "activity": "running",
+    "durationMinutes": 52,
+    "distanceKm": 9.2,
+    "heartRate": 158,
+    "wellbeing": 5,
+    "deviceId": "GRM-4821-7731"
+  },
+  {
+    "id": "2026-11-12-strength",
+    "date": "2026-11-12",
+    "activity": "strength",
+    "durationMinutes": 60,
+    "distanceKm": 0.0,
+    "heartRate": 120,
+    "wellbeing": 4,
+    "deviceId": "XMI-1034-5520"
+  }
+]
