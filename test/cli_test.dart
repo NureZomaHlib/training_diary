@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:training_diary/training_diary.dart';
@@ -11,8 +13,14 @@ void main() {
   late StringBuffer err;
 
   /// Виконує застосунок над тимчасовим файлом даних.
-  Future<int> run(List<String> arguments) =>
-      DiaryCli(out: out, err: err).run(['--data', dataPath, ...arguments]);
+  Future<int> run(List<String> arguments, {MockClientHandler? network}) =>
+      DiaryCli(
+        out: out,
+        err: err,
+        createClient: () => MockClient(
+          network ?? (_) => throw StateError('неочікуване звертання до мережі'),
+        ),
+      ).run(['--data', dataPath, ...arguments]);
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('diary_cli_test');
@@ -27,7 +35,7 @@ void main() {
 
   test('--help друкує перелік команд', () async {
     expect(await run(['--help']), exitSuccess);
-    expect('$out', allOf(contains('report'), contains('import')));
+    expect('$out', allOf(contains('report'), contains('weather')));
     expect('$err', isEmpty);
   });
 
@@ -91,5 +99,13 @@ void main() {
       await run(['import', p.join(directory.path, 'none.csv')]),
       exitNoInput,
     );
+  });
+
+  test('відмова мережі в команді weather дає код 69', () async {
+    final code = await run([
+      'weather',
+    ], network: (_) async => http.Response('', 503));
+    expect(code, exitUnavailable);
+    expect('$err', contains('503'));
   });
 }

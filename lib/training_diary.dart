@@ -15,6 +15,7 @@ export 'src/model/diary_entry.dart';
 export 'src/model/diary_events.dart';
 export 'src/model/goal.dart';
 export 'src/model/workout.dart';
+export 'src/network/weather_client.dart';
 export 'src/processing/analytics.dart';
 export 'src/processing/heart_rate_simulation.dart';
 export 'src/processing/parsing.dart';

@@ -4,7 +4,9 @@ library;
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:http/http.dart' as http;
 
+import '../network/weather_client.dart';
 import '../storage/json_file_store.dart';
 import 'commands.dart';
 
@@ -20,16 +22,22 @@ const int exitDataError = 65;
 /// Файл недоступний.
 const int exitNoInput = 66;
 
+/// Зовнішній сервіс недоступний.
+const int exitUnavailable = 69;
+
 /// Консольний застосунок: розбирає аргументи й виконує команду.
 ///
-/// Потоки виводу передаються ззовні, тому застосунок можна перевірити в
-/// тесті без справжньої консолі.
+/// Потоки виводу та HTTP-клієнт передаються ззовні, тому застосунок можна
+/// перевірити в тесті без справжньої консолі й мережі.
 class DiaryCli({
   /// Потік для результатів.
   required final StringSink out,
 
   /// Потік для повідомлень про помилки.
   required final StringSink err,
+
+  /// Створює HTTP-клієнт для команд, яким потрібна мережа.
+  final http.Client Function() createClient = http.Client.new,
 }) {
   /// Створює застосунок, що пише в [out] і [err].
   this;
@@ -40,7 +48,8 @@ class DiaryCli({
       ..addCommand(ReportCommand(out))
       ..addCommand(ListCommand(out))
       ..addCommand(AddCommand(out))
-      ..addCommand(ImportCommand(out, err));
+      ..addCommand(ImportCommand(out, err))
+      ..addCommand(WeatherCommand(out, createClient));
 
     try {
       return await runner.run(arguments) ?? exitSuccess;
@@ -53,6 +62,9 @@ class DiaryCli({
     } on FileSystemException catch (e) {
       err.writeln('Файл недоступний: ${e.path} (${e.message})');
       return exitNoInput;
+    } on WeatherException catch (e) {
+      err.writeln('Погоду не отримано: $e');
+      return exitUnavailable;
     }
   }
 }
@@ -60,7 +72,7 @@ class DiaryCli({
 /// Набір команд, який друкує довідку в заданий потік.
 class _DiaryRunner extends CommandRunner<int> {
   _DiaryRunner(this._out)
-    : super('training_diary', 'Щоденник тренувань: облік і звіти.') {
+    : super('training_diary', 'Щоденник тренувань: облік, звіти й погода.') {
     argParser.addOption(
       dataOption,
       abbr: 'd',

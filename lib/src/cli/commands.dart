@@ -3,11 +3,13 @@ library;
 
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
+import 'package:http/http.dart' as http;
 
 import '../core/constants.dart';
 import '../data/data.dart';
 import '../model/activity_type.dart';
 import '../model/workout.dart';
+import '../network/weather_client.dart';
 import '../processing/analytics.dart';
 import '../processing/report.dart';
 import '../processing/validation.dart';
@@ -245,6 +247,52 @@ class ImportCommand extends DiaryCommand {
 
     await openStore().saveAll(imported.values);
     out.writeln('Імпортовано: ${imported.length}, пропущено рядків: $skipped');
+    return 0;
+  }
+}
+
+/// Команда `weather`: погода в дні останніх тренувань.
+class WeatherCommand extends DiaryCommand {
+  /// Створює команду погоди; клієнт для запитів створює [createClient].
+  WeatherCommand(super.out, this.createClient) {
+    argParser.addOption(
+      'last',
+      abbr: 'n',
+      help: 'Для скількох останніх тренувань показати погоду.',
+      defaultsTo: '3',
+    );
+  }
+
+  /// Створює HTTP-клієнт.
+  final http.Client Function() createClient;
+
+  @override
+  String get name => 'weather';
+
+  @override
+  String get description => 'Показати погоду в дні останніх тренувань.';
+
+  @override
+  Future<int> run() async {
+    final count = positiveInt('last');
+    final workouts = await openStore().loadAll();
+    final latest = sortWorkouts(
+      workouts,
+      by: compareByDate,
+      ascending: false,
+    ).take(count);
+
+    // Один клієнт на всі запити до того самого хосту.
+    final client = createClient();
+    try {
+      final weatherClient = WeatherClient(client);
+      for (final workout in latest) {
+        final weather = await weatherClient.fetchDaily(workout.date);
+        out.writeln('${workout.title}: $weather');
+      }
+    } finally {
+      client.close();
+    }
     return 0;
   }
 }
