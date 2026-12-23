@@ -12,10 +12,16 @@ import '../processing/validation.dart';
 import '../processing/workout_filter.dart';
 import '../storage/entity_store.dart';
 import 'json_response.dart';
+import 'middleware.dart';
 
-/// Збирає обробник сервісу над сховищем [store].
-Handler buildDiaryHandler(EntityStore<Workout> store) =>
-    WorkoutApi(store).router.call;
+/// Збирає повний обробник сервісу: журналювання, обробка збоїв, маршрути.
+Handler buildDiaryHandler(
+  EntityStore<Workout> store, {
+  void Function(String message) log = print,
+}) => const Pipeline()
+    .addMiddleware(logRequestsTo(log))
+    .addMiddleware(handleStorageErrors(log))
+    .addHandler(WorkoutApi(store).router.call);
 
 /// Маршрути для роботи з тренуваннями.
 class WorkoutApi(

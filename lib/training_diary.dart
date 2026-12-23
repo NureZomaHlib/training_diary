@@ -23,6 +23,7 @@ export 'src/processing/report.dart';
 export 'src/processing/validation.dart';
 export 'src/processing/workout_filter.dart';
 export 'src/server/json_response.dart';
+export 'src/server/middleware.dart';
 export 'src/server/workout_api.dart';
 export 'src/storage/async_repository.dart';
 export 'src/storage/entity_store.dart';

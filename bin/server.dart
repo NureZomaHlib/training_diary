@@ -35,7 +35,7 @@ Future<void> main(List<String> arguments) async {
     );
     // Сервіс не має автентифікації, тому доступний лише з цього комп'ютера.
     final server = await io.serve(
-      buildDiaryHandler(store),
+      buildDiaryHandler(store, log: stdout.writeln),
       InternetAddress.loopbackIPv4,
       port,
     );

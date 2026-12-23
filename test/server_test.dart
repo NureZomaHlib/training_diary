@@ -9,13 +9,15 @@ void main() {
   final yoga = Workout.fromCsv('2026-09-18;йога;0:45;0;94;5;XMI-1034-5520');
 
   late AsyncRepository<Workout> store;
+  late List<String> log;
   late Handler handler;
 
   setUp(() async {
     store = AsyncRepository<Workout>(latency: Duration.zero);
     await store.save(run);
     await store.save(yoga);
-    handler = buildDiaryHandler(store);
+    log = [];
+    handler = buildDiaryHandler(store, log: log.add);
   });
 
   /// Надсилає запит обробнику без справжньої мережі.
@@ -96,4 +98,24 @@ void main() {
     expect(status, 404);
     expect(body, containsPair('error', anything));
   });
+
+  test('збій сховища дає 500 без подробиць для клієнта', () async {
+    handler = buildDiaryHandler(_BrokenStore(), log: log.add);
+    final (status, body) = await send('GET', '/workouts');
+    expect(status, 500);
+    expect('$body', isNot(contains('секретний шлях')));
+    expect(log.first, contains('секретний шлях'));
+  });
+
+  test('кожен запит потрапляє до журналу', () async {
+    await send('GET', '/workouts/none');
+    expect(log.single, startsWith('GET /workouts/none → 404'));
+  });
+}
+
+/// Сховище, яке завжди пошкоджене.
+class _BrokenStore extends AsyncRepository<Workout> {
+  @override
+  Future<List<Workout>> loadAll() async =>
+      throw const FormatException('секретний шлях');
 }
