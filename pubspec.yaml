@@ -1,6 +1,6 @@
 name: training_diary
 description: Щоденник тренувань — консольний застосунок і HTTP-сервіс.
-version: 1.0.0
+version: 4.0.0
 publish_to: none
 
 environment:
